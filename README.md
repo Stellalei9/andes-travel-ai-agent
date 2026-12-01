@@ -204,12 +204,12 @@ Los valores de las excursiones utilizados en las pruebas son ficticios.
 
 El repositorio incluye los dos workflows exportados, este README y las capturas de las ejecuciones realizadas:
 
-- `workflow-agente-rag.json`: workflow principal de atención y clasificación.
-- `workflow-carga-rag.json`: workflow de carga de documentos al vector store.
-- `README.md`: documentación del proyecto.
-- `capturas/ejecucion-exitosa-final.png`: ejecución exitosa del workflow completo.
-- `capturas/if-false.png`: ejecución de la salida False del IF.
-- `capturas/error.png`: ejecución de la ruta ERROR.
-- `capturas/pendiente.png`: ejecución de la ruta PENDIENTE.
-- `capturas/derivar.png`: ejecución de la ruta DERIVAR.
-- `capturas/respuesta.png`: ejecución de la ruta RESPONDER.
+- workflow-agente-rag.json: workflow principal de atención y clasificación.
+- workflow-carga-rag.json: workflow de carga de documentos al Vector Store.
+- README.md: documentación del proyecto.
+- Capturas/Ejecución exitosa.jpeg: ejecución exitosa del workflow completo.
+- Capturas/If - False.jpeg: ejecución de la salida False del IF.
+- Capturas/Error.jpeg: ejecución de la ruta ERROR.
+- Capturas/Pendiente.jpeg: ejecución de la ruta PENDIENTE.
+- Capturas/Derivar.jpeg: ejecución de la ruta DERIVAR.
+- Capturas/Respuesta.jpeg: ejecución de la ruta RESPONDER.
