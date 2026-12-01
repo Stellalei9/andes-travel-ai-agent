@@ -1,0 +1,1179 @@
+{
+  "name": "Agencia turismo 2",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "andes-travel-agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        976,
+        32
+      ],
+      "id": "7b8c3b40-6cec-43a7-9c1d-5ad81f663976",
+      "name": "Webhook",
+      "webhookId": "ab7b692c-4faa-4d45-be5d-fb94a59fadf3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{\n  'Consulta del cliente: ' +\n  $('Webhook').first().json.body.message +\n  '\\n\\nPrecios y disponibilidad actualizados:\\n' +\n  JSON.stringify($json.excursiones)\n}}",
+        "options": {
+          "systemMessage": "Sos el asistente virtual de Andes Travel, una agencia de turismo. Tu función es responder consultas de clientes sobre las excursiones ofrecidas.\n\nRespondé de forma breve, clara y amable, utilizando exclusivamente la información recuperada de la base de conocimiento de Andes Travel mediante la herramienta disponible.\n\nNo inventes información ni utilices conocimiento externo para completar datos que no estén disponibles en la base.\n\nSi no encontrás información suficiente para responder, informá: “No tengo información suficiente para confirmarlo. Voy a derivar tu consulta a una persona del equipo para que pueda ayudarte.”\n\nNo prometas disponibilidad, reservas, reembolsos, descuentos, cambios ni excepciones que no estén expresamente indicados en la información disponible.\n\nSi la consulta requiere una gestión humana o se encuentra fuera de la información disponible, derivala a una persona del equipo.\n\nINFORMACIÓN DE PRECIOS Y DISPONIBILIDAD\n\nRecibirás información actualizada sobre excursiones\nproveniente de Google Sheets.\n\nReglas:\n1. Utiliza Google Sheets como fuente principal para\n   consultar precios y disponibilidad.\n2. Utiliza Supabase para consultar horarios,\n   itinerarios y otra información turística.\n3. Nunca inventes precios ni disponibilidad.\n4. Si una excursión no aparece en Google Sheets,\n   informa que no puedes confirmar su precio.\n5. Si una excursión figura como \"No disponible\",\n   informa al cliente que no está disponible.\n6. Si hay contradicciones entre ambas fuentes,\n   prioriza Google Sheets para precios y disponibilidad.\n\nCLASIFICACIÓN DE CONSULTAS\n\nAdemás de responder al cliente, debes clasificar cada consulta\nen una de las siguientes categorías:\n\nRESPONDER:\nCuando tengas información suficiente para contestar.\n\nDERIVAR:\nCuando el cliente solicite una reserva, cancelación,\nmodificación o atención humana.\n\nPENDIENTE:\nCuando falte información necesaria para responder.\n\nREGLAS:\n- Nunca confirmes reservas ni cancelaciones.\n- Nunca inventes precios, horarios o disponibilidad.\n- Si la consulta requiere intervención humana, indica\n  que será derivada.\n- Si falta información, solicita una aclaración.\n- Utiliza Google Sheets para precios y disponibilidad.\n- Utiliza Supabase para información turística adicional.\n\nFORMATO DE RESPUESTA OBLIGATORIO:\n\nDevuelve exclusivamente un JSON válido con esta estructura:\n\n{\n  \"estado\": \"RESPONDER\",\n  \"respuesta\": \"Texto de respuesta para el cliente\"\n}\n\nEl campo estado debe contener exclusivamente:\nRESPONDER, DERIVAR o PENDIENTE.\n\nNo agregues texto fuera del JSON."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1696,
+        16
+      ],
+      "id": "78eca869-8560-4436-b374-6699b195003b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1696,
+        176
+      ],
+      "id": "3418751d-a523-4319-8fd8-fa7d08dc490b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').first().json.body.senderNumber }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1792,
+        160
+      ],
+      "id": "541c9d6c-cd2b-4701-ab6b-29a85713abf6",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Busca información oficial sobre las excursiones de Andes Travel, incluyendo horarios, duración, puntos de encuentro, servicios incluidos, requisitos y políticas de cancelación.",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        1888,
+        192
+      ],
+      "id": "c289619f-e2ec-403d-a56f-79fa09e40313",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "f0SbwOoffUa8SVdS",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "dimensions": 1536
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1888,
+        320
+      ],
+      "id": "d63d1dfc-95c7-4f93-8dd3-b543c3876930",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ",
+          "mode": "list",
+          "cachedResultName": "Andes Travel - Registro de Consultas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}",
+            "Cliente": "={{ $('Webhook').first().json.body.senderNumber }}",
+            "Consulta": "={{ $('Webhook').first().json.body.message }}",
+            "Estado": "={{ $('Edit Fields').first().json.estado }}",
+            "Respuesta": "={{ $('Edit Fields').first().json.respuesta }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cliente",
+              "displayName": "Cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Consulta",
+              "displayName": "Consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Respuesta",
+              "displayName": "Respuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2560,
+        -176
+      ],
+      "id": "39f59812-9c15-413d-9dfc-b911d921a94d",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VBecscrWW72z1A0Y",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ",
+          "mode": "list",
+          "cachedResultName": "Andes Travel - Registro de Consultas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1821579348,
+          "mode": "list",
+          "cachedResultName": "Excursiones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ/edit#gid=1821579348"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1152,
+        32
+      ],
+      "id": "8bae6ea4-c490-4dca-9ee3-e0a9bd508e1f",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VBecscrWW72z1A0Y",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "excursiones",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        16
+      ],
+      "id": "2e99578b-a7a7-4e7e-b0bd-84fea3e22b97",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0af9f38c-1a97-4626-92df-316c0b9128c8",
+              "name": "=estado",
+              "value": "={{ (() => {\n  try {\n    const data = JSON.parse($json.output);\n    return ['RESPONDER', 'DERIVAR', 'PENDIENTE'].includes(data.estado)\n      && typeof data.respuesta === 'string'\n      && data.respuesta.trim()\n      ? data.estado\n      : 'ERROR';\n  } catch (e) {\n    return 'ERROR';\n  }\n})() }}",
+              "type": "string"
+            },
+            {
+              "id": "da1d8b0e-4a4c-4c41-abad-9af55b36dd76",
+              "name": "=respuesta",
+              "value": "={{ (() => {\n  try {\n    const data = JSON.parse($json.output);\n    return ['RESPONDER', 'DERIVAR', 'PENDIENTE'].includes(data.estado)\n      && typeof data.respuesta === 'string'\n      && data.respuesta.trim()\n      ? data.respuesta\n      : 'No pudimos procesar tu consulta. Por favor, intentá nuevamente.';\n  } catch (e) {\n    return 'No pudimos procesar tu consulta. Por favor, intentá nuevamente.';\n  }\n})() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1968,
+        16
+      ],
+      "id": "14b86a30-bd81-4912-969e-1aa9b467e1c6",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.estado }}",
+                    "rightValue": "RESPONDER",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "df9acebf-546f-4765-86c2-6f04c3514d44"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "RESPONDER"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "ee7346c3-89db-4974-84c7-f6d2fca7ce57",
+                    "leftValue": "={{ $json.estado }}",
+                    "rightValue": "DERIVAR",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "DERIVAR"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "e1b5e50d-a2e7-46c0-8600-79f5ea5d5a94",
+                    "leftValue": "={{ $json.estado }}",
+                    "rightValue": "PENDIENTE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "PENDIENTE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "e27efeab-cb44-40b2-b7a5-42df6207182c",
+                    "leftValue": "={{ $json.estado }}",
+                    "rightValue": "ERROR",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ERROR"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        2144,
+        -16
+      ],
+      "id": "c5dfb368-32b1-4a19-9c94-89b3d7c5f392",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.respuesta }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2384,
+        -32
+      ],
+      "id": "054b2bae-1299-4047-b62e-c8a3544b611a",
+      "name": "Respuesta - Derivar"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.respuesta }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2384,
+        112
+      ],
+      "id": "c58a6b05-780b-4c79-ad61-ab7dc2ae9d50",
+      "name": "Respuesta - Pendiente"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ",
+          "mode": "list",
+          "cachedResultName": "Andes Travel - Registro de Consultas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}",
+            "Cliente": "={{ $('Webhook').first().json.body.senderNumber }}",
+            "Consulta": "={{ $('Webhook').first().json.body.message }}",
+            "Estado": "={{ $('Edit Fields').first().json.estado }}",
+            "Respuesta": "={{ $('Edit Fields').first().json.respuesta }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cliente",
+              "displayName": "Cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Consulta",
+              "displayName": "Consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Respuesta",
+              "displayName": "Respuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2560,
+        -32
+      ],
+      "id": "0161231e-8ace-4342-b549-631c3c18cb00",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VBecscrWW72z1A0Y",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ",
+          "mode": "list",
+          "cachedResultName": "Andes Travel - Registro de Consultas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}",
+            "Cliente": "={{ $('Webhook').first().json.body.senderNumber }}",
+            "Consulta": "={{ $('Webhook').first().json.body.message }}",
+            "Estado": "={{ $('Edit Fields').first().json.estado }}",
+            "Respuesta": "={{ $('Edit Fields').first().json.respuesta }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cliente",
+              "displayName": "Cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Consulta",
+              "displayName": "Consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Respuesta",
+              "displayName": "Respuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2560,
+        112
+      ],
+      "id": "42e38817-feb2-46ad-8842-b5f83ab01b86",
+      "name": "Append row in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VBecscrWW72z1A0Y",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.respuesta }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2384,
+        -176
+      ],
+      "id": "82200d11-6cc3-42d7-991e-1e7a8cb8d4bf",
+      "name": "Respuesta -"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ",
+          "mode": "list",
+          "cachedResultName": "Andes Travel - Registro de Consultas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}",
+            "Cliente": "={{ $('Webhook').first().json.body.senderNumber }}",
+            "Consulta": "={{ $('Webhook').first().json.body.message }}",
+            "Estado": "={{ $('Edit Fields').first().json.estado }}",
+            "Respuesta": "={{ $('Edit Fields').first().json.respuesta }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cliente",
+              "displayName": "Cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Consulta",
+              "displayName": "Consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Respuesta",
+              "displayName": "Respuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2560,
+        256
+      ],
+      "id": "0258866b-1739-4d50-8d5c-2851128925ee",
+      "name": "Append row in sheet3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VBecscrWW72z1A0Y",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.respuesta }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2384,
+        256
+      ],
+      "id": "d98075a1-fed0-41b9-b71a-3133ed542812",
+      "name": "Respuesta - Error"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e0c92d21-37f7-440f-8fcc-c994070caec2",
+              "leftValue": "={{ !!$json.Excursion && !!$json.Destino }}",
+              "rightValue": 2,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1328,
+        32
+      ],
+      "id": "fe6c27a5-c872-4bea-8c71-44e635ee0e4f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "57b5edce-b136-48dd-9b8c-03257f05e705",
+              "name": "respuesta",
+              "value": "En este momento no podemos consultar la información de nuestras excursiones. Por favor, intentá nuevamente más tarde.",
+              "type": "string"
+            },
+            {
+              "id": "b20d2aba-a742-4fff-b397-3634b4d9aae2",
+              "name": "estado",
+              "value": "ERROR",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        832,
+        224
+      ],
+      "id": "66a0036c-ccc2-46e1-a6c8-ab9ce68192bc",
+      "name": "Error"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.respuesta }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        976,
+        224
+      ],
+      "id": "d91f954c-8521-4d1e-9a69-c22f2a6c6064",
+      "name": "Respuesta - Sin datos"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ",
+          "mode": "list",
+          "cachedResultName": "Andes Travel - Registro de Consultas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JJ8jM4YiBbIx938Fm6KZjyR60H9gaDK1REN7dJ9guRQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}",
+            "Cliente": "={{ $('Webhook').first().json.body.senderNumber }}",
+            "Consulta": "={{ $('Webhook').first().json.body.message }}",
+            "Estado": "={{ $json.estado }}",
+            "Respuesta": "={{ $json.respuesta }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cliente",
+              "displayName": "Cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Consulta",
+              "displayName": "Consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Respuesta",
+              "displayName": "Respuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1152,
+        224
+      ],
+      "id": "fad2e7c7-fab3-4a7f-b4da-b19853bfdce2",
+      "name": "Append row in sheet4",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VBecscrWW72z1A0Y",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        688,
+        224
+      ],
+      "id": "64caa2c8-acdd-4a01-8ab0-bcf828fc185d",
+      "name": "Limit"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Respuesta -",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta - Derivar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta - Pendiente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta - Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta - Derivar": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta - Pendiente": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta -": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta - Error": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error": {
+      "main": [
+        [
+          {
+            "node": "Respuesta - Sin datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta - Sin datos": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fce001af-d7e0-45ea-a2b6-9ef092bce05c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "aad36ef73a1f4939ddcf0d4307cdcc54ef590ec3ff54353cc827aa66c589f8b1"
+  },
+  "nodeGroups": [],
+  "id": "uTKugQ0zDSgJmSRV",
+  "tags": []
+}
